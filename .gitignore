@@ -1,0 +1,7 @@
+android/build/
+android/*.keystore
+tools/tmp_*/
+tools/__pycache__/
+*.idsig
+android/keystore.pass
+/PianoPasAPas.apk

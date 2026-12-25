@@ -1,0 +1,122 @@
+'use strict';
+/* Catalogue : uniquement des œuvres du domaine public (écrites ici en notation ABC) et des créations de l'appli.
+   cat : jeux | classique | noel | monde | facile ; game : jeu où l'air est connu ; pat : accompagnement de la version « Arrangé ». */
+const SONGS = [
+/* ---------- premiers airs ---------- */
+{ id: 'clairlune', t: 'Au clair de la lune', by: 'Chanson traditionnelle', cat: 'facile', key: 'C', m: '4/4', L: 1/4, bpm: 96, pat: 'alb',
+  rh: `"C"CCCD|"C"E2"G"D2|"C"CE"G"DD|"C"C4|"C"CCCD|"C"E2"G"D2|"C"CE"G"DD|"C"C4|"G"DDDD|"Dm"A,2A,2|"G"DCB,A,|"G"G,4|"C"CCCD|"C"E2"G"D2|"C"CE"G"DD|"C"C4|` },
+{ id: 'jacques', t: 'Frère Jacques', by: 'Chanson traditionnelle', cat: 'facile', key: 'C', m: '4/4', L: 1/4, bpm: 104, pat: 'oom',
+  rh: `"C"CDEC|CDEC|EFG2|EFG2|G/A/G/F/EC|G/A/G/F/EC|"C"C"G"G,"C"C2|"C"C"G"G,"C"C2|` },
+{ id: 'twinkle', t: 'Ah ! vous dirai-je, maman', by: 'Air traditionnel, varié par Mozart', cat: 'facile', key: 'C', m: '4/4', L: 1/4, bpm: 100, pat: 'alb',
+  rh: `"C"CCGG|"F"AA"C"G2|"F"FF"C"EE|"G"DD"C"C2|"C"GG"F"FF|"C"EE"G"D2|"C"GG"F"FF|"C"EE"G"D2|"C"CCGG|"F"AA"C"G2|"F"FF"C"EE|"G"DD"C"C2|` },
+{ id: 'ode', t: 'Hymne à la joie', by: 'Ludwig van Beethoven', cat: 'jeux', game: 'Peggle', also: 'classique', key: 'C', m: '4/4', L: 1/4, bpm: 112, pat: 'alb',
+  rh: `"C"EEFG|"G"GFED|"C"CCDE|"C"E>D"G"D2|"C"EEFG|"G"GFED|"C"CCDE|"G"D>C"C"C2|"G"DDEC|"G"DE/F/"C"EC|"G"DE/F/"Am"ED|"D7"CD"G"G,2|"C"EEFG|"G"GFED|"C"CCDE|"G"D>C"C"C2|` },
+{ id: 'birthday', t: 'Joyeux anniversaire', by: 'Mildred et Patty Hill', cat: 'facile', key: 'C', m: '3/4', L: 1/8, bpm: 104, pat: 'waltz',
+  rh: `G>G|"C"A2G2c2|"G"B4G>G|"G"A2G2d2|"C"c4G>G|"C"g2e2c2|"F"B2A2f>f|"C"e2c2"G"d2|"C"c4|` },
+{ id: 'saintcantique', t: 'Amazing Grace', by: 'Chant traditionnel, John Newton', cat: 'monde', key: 'G', m: '3/4', L: 1/4, bpm: 84, pat: 'arp3',
+  rh: `D|"G"G2B/G/|"G"B2A|"C"G2E|"G"D2D|"G"G2B/G/|"G"B2A|"D"d3|"D"d2B|"G"d2B/G/|"G"B2A|"C"G2E|"G"D2D|"G"G2B/G/|"D"B2A|"G"G3|"G"G2|` },
+{ id: 'nouveaumonde', t: 'Largo du Nouveau Monde', by: 'Antonín Dvořák', cat: 'classique', key: 'C', m: '4/4', L: 1/8, bpm: 80, pat: 'arp',
+  rh: `"C"E3GG4|"C"E3DC4|"F"D3E"C"G3E|"G"D8|"C"E3GG4|"C"E3DC4|"G"D2E2D3C|"C"C8|"F"A3cc4|"G"B3G"Am"A4|"F"A2c2"G"B2G2|"Am"A8|"F"A3cc4|"G"B3G"Am"A4|"F"A2c2"G"B2G2|"Am"A8|"C"E3GG4|"C"E3DC4|"G"D2E2D3C|"C"C8|` },
+{ id: 'brahms', t: 'Berceuse', by: 'Johannes Brahms', cat: 'classique', key: 'C', m: '3/4', L: 1/8, bpm: 84, pat: 'arp3',
+  rh: `EE|"C"G4EE|"C"G4EG|"C"c2B3A|"G"A2G2DE|"G"F2D2DE|"G"F4DF|"G"BAG2B2|"C"c4CC|"F"c4AF|"C"G4EC|"G"F2G2A2|"C"G4CC|"F"c4AF|"C"G4EC|"G"F2E2D2|"C"C4|` },
+/* ---------- Noël ---------- */
+{ id: 'jingle', t: 'Vive le vent (Jingle Bells)', by: 'James Lord Pierpont', cat: 'noel', key: 'C', m: '4/4', L: 1/4, bpm: 144, pat: 'oom',
+  rh: `"C"EEE2|EEE2|EGC>D|E4|"F"FFF>F|"C"FEEE/E/|"D7"EDDE|"G"D2G2|"C"EEE2|EEE2|EGC>D|E4|"F"FFF>F|"C"FEEE/E/|"G"GGFD|"C"C4|` },
+{ id: 'doucenuit', t: 'Douce nuit', by: 'Franz Xaver Gruber', cat: 'noel', key: 'C', m: '3/4', L: 1/8, bpm: 92, pat: 'arp3',
+  rh: `"C"G3AG2|E6|G3AG2|E6|"G"d4d2|B6|"C"c4c2|G6|"F"A4A2|c3BA2|"C"G3AG2|E6|"F"A4A2|c3BA2|"C"G3AG2|E6|"G"d4d2|f3dB2|"C"c6|e6|"C"c2G2E2|"G"G3FD2|"C"C6|C6|` },
+{ id: 'sapin', t: 'Mon beau sapin', by: 'Chant traditionnel allemand', cat: 'noel', key: 'C', m: '3/4', L: 1/8, bpm: 96, pat: 'waltz',
+  rh: `G|"C"c>cc3d|"C"e>ee3e|"G"def2B2|"C"d2c2zg|"C"gea3g|"G"gff3f|"G"fdg3f|"C"fee3G|"C"c>cc3d|"C"e>ee3e|"G"def2B2|"C"d2c2z|` },
+{ id: 'wewish', t: 'We Wish You a Merry Christmas', by: 'Chant traditionnel anglais', cat: 'noel', key: 'G', m: '3/4', L: 1/8, bpm: 144, pat: 'waltz',
+  rh: `D2|"G"G2GAGF|"C"E2E2E2|"A7"A2ABAG|"D"F2D2D2|"B7"B2BcBA|"Em"G2E2DD|"C"E2A2"D"F2|"G"G4D2|"G"G2G2G2|"D"F4F2|"A7"G2F2E2|"D"D4A2|"G"B2A2G2|"D"d2D2DD|"C"E2A2"D"F2|"G"G4|` },
+{ id: 'joyworld', t: 'Joy to the World', by: 'Lowell Mason, d’après Haendel', cat: 'noel', key: 'C', m: '2/4', L: 1/8, bpm: 92, pat: 'oom',
+  rh: `"C"c2B>A|"C"G3F|"C"E2"G"D2|"C"C3G|"F"A3A|"G"B3B|"C"c3c|"C"cBAG|"C"G>FEc|"C"cBAG|"C"G>FEE|"C"EEEE/F/|"C"G3F/E/|"G"DDDD/E/|"G"F3E/D/|"C"Cc2A|"C"G>FEF|"C"E2"G"D2|"C"C4|` },
+{ id: 'deckhalls', t: 'Deck the Halls', by: 'Air traditionnel gallois', cat: 'noel', key: 'C', m: '4/4', L: 1/8, bpm: 132, pat: 'oom',
+  rh: `"C"G3FE2D2|"C"C2D2E2C2|"G"DEFD"C"E3D|"C"C2"G"B,2"C"C4|"C"G3FE2D2|"C"C2D2E2C2|"G"DEFD"C"E3D|"C"C2"G"B,2"C"C4|"G"D3EF2D2|"C"E3F"G"G2D2|"C"E^FG2"Am"ABc2|"D7"B2A2"G"G4|"C"G3FE2D2|"C"C2D2E2C2|"F"AAAA"C"G3F|"C"E2"G"D2"C"C4|` },
+{ id: 'cloches', t: 'Carol of the Bells', by: 'Mykola Leontovytch', cat: 'noel', key: 'Am', m: '3/4', L: 1/8, bpm: 160, pat: 'waltz',
+  rh: `"Am"c2BcA2|"Am"c2BcA2|"G"c2BcA2|"G"c2BcA2|"F"c2BcA2|"F"c2BcA2|"E"c2BcA2|"E"c2BcA2|"Am"e2dec2|"Am"e2dec2|"G"e2dec2|"G"e2dec2|"F"[ce]2dec2|"F"[ce]2dec2|"Am"[ce]2dec2|"Am"[ce]2dec2|"Am"c2BcA2|"G"c2BcA2|"F"c2BcA2|"E"c2BcA2|"Am"c2BcA2|"Am"A6|` },
+/* ---------- jeux vidéo (airs du domaine public devenus célèbres dans des jeux) ---------- */
+{ id: 'korobeiniki', t: 'Korobeïniki', by: 'Chanson russe (1861)', cat: 'jeux', game: 'Tetris', key: 'Am', m: '4/4', L: 1/8, bpm: 144, pat: 'oom',
+  rh: `"E"e2Bcd2cB|"Am"A2Ace2dc|"E"B3cd2e2|"Am"c2A2A4|"Dm"zd2fa2gf|"C"e3ce2dc|"E"B2Bcd2e2|"Am"c2A2A4|"Am"e4c4|"E"d4B4|"Am"c4A4|"E"^G4B4|"Am"e4c4|"E"d4B4|"Am"c2e2a4|"E"^g8|"E"e2Bcd2cB|"Am"A2Ace2dc|"E"B3cd2e2|"Am"c2A2A4|"Dm"zd2fa2gf|"C"e3ce2dc|"E"B2Bcd2e2|"Am"c2A2A4|` },
+{ id: 'halldumontagne', t: 'Dans l’antre du roi de la montagne', by: 'Edvard Grieg', cat: 'jeux', game: 'Manic Miner', also: 'classique', key: 'Am', m: '4/4', L: 1/8, bpm: 132, pat: 'oom',
+  rh: `"Am"A,B,CDECE2|"B7"^DB,D2"Dm"=D_B,D2|"Am"A,B,CDECEA|"C"GECEG4|"Am"A,B,CDECE2|"B7"^DB,D2"Dm"=D_B,D2|"Am"A,B,CDECEA|"C"GECEG4|"E"E^F^GAB^GB2|"Am"c^Gc2"E"B^GB2|"E"E^F^GAB^GB2|"Am"c^Gc2"E"B4|"Am"ABcdece2|"B7"^dBd2"Dm"=d_Bd2|"Am"ABcdecea|"Am"e2c2A4|` },
+{ id: 'danube', t: 'Le Beau Danube bleu', by: 'Johann Strauss II', cat: 'jeux', game: 'Elite', also: 'classique', key: 'C', m: '3/4', L: 1/4, bpm: 150, pat: 'waltz',
+  rh: `C|"C"CEG|"C"G2[eg]|"C"[eg]z[ce]|"C"[ce]zC|"C"CEG|"G"G2[fg]|"G"[fg]z[Bf]|"G"[Bf]zB,|"G"B,DA|"G"A2[fa]|"G"[fa]z[Bf]|"G"[Bf]zB,|"G"B,DA|"G"A2[fa]|"C"[ea]z[ce]|"C"[ce]zC|"C"CEG|"C"c2[gc']|"C"[gc']z[eg]|"C"[eg]zC|"C"CEG|"C"c2[ac']|"F"[ac']z[fa]|"F"[fa]zD|"Dm"DFA|"Dm"A3|"D7"A^FG|"C"e3|"C"ecE|"G"E2D|"G"A2G|"C"C2|` },
+{ id: 'greensleeves', t: 'Greensleeves', by: 'Air anglais du XVIᵉ siècle', cat: 'jeux', game: 'King’s Quest', also: 'monde', key: 'Am', m: '6/8', L: 1/8, bpm: 126, pat: 'arp6',
+  rh: `A|"Am"c2de>fe|"G"d2BG>AB|"Am"c2AA>^GA|"E"B2^GE2A|"Am"c2de>fe|"G"d2BG>AB|"Am"c>BA"E"^G>^F^G|"Am"A3A3|"C"g3g>fe|"G"d2BG>AB|"Am"c2AA>^GA|"E"B2^GE3|"C"g3g>fe|"G"d2BG>AB|"Am"c>BA"E"^G>^F^G|"Am"A3A2|` },
+{ id: 'moonlight', t: 'Sonate au clair de lune (extrait)', by: 'Ludwig van Beethoven', cat: 'jeux', game: 'Resident Evil', also: 'classique', key: 'C#m', m: '4/4', L: 1/8, bpm: 54, orig: 1, noarr: 1,
+  rh: [`(3G,CE(3G,CE(3G,CE(3G,CE|(3G,CE(3G,CE(3G,CE(3G,CE|(3A,CE(3A,CE(3A,=DF(3A,DF|(3G,^B,F(3G,CE(3G,CD(3F,^B,D|(3G,CE(3G,CE(3G,CE(3G,CE|(3G,DF(3G,DF(3G,DF(3G,DF|(3G,CE(3G,CE(3A,CF(3A,CF|(3G,B,E(3G,B,E(3A,B,D(3A,B,D|(3G,B,E(3G,B,E(3G,B,E(3G,B,E|[G,B,E]8|`,
+       `z8|z8|z8|z8|z6G>G|G6G>G|G4A4|G4F2B2|E8|z8|`],
+  lh: `[C,,C,]8|[B,,,B,,]8|[A,,,A,,]4[F,,,F,,]4|[G,,,G,,]4[G,,,G,,]4|[C,,C,]8|[^B,,,^B,,]8|[C,,C,]4[F,,F,]4|[B,,,B,,]4[B,,,B,,]4|[E,,,E,,]8|[E,,E,]8|` },
+{ id: 'gymnopedie', t: 'Gymnopédie n° 1 (extrait)', by: 'Erik Satie', cat: 'jeux', game: 'Mother 3', also: 'classique', key: 'D', m: '3/4', L: 1/4, bpm: 72, orig: 1, pat: 'waltz',
+  rh: `"G"z3|"D"z3|"G"z3|"D"z3|"G"zfa|"D"gfc|"G"Bcd|"D"A3|"G"F3-|"D"F3-|"G"F3-|"D"F3|"G"zfa|"D"gfc|"G"Bcd|"D"A3|"F#m"c3|"Bm"f3|"Em"E3-|"Em"E3-|"Em"E3|"A7"ABc|"Em"edB|"D"dcB|"D"d3-|"D"d2z|`,
+  lh: `G,,[B,DF]2|D,,[A,CF]2|G,,[B,DF]2|D,,[A,CF]2|G,,[B,DF]2|D,,[A,CF]2|G,,[B,DF]2|D,,[A,CF]2|G,,[B,DF]2|D,,[A,CF]2|G,,[B,DF]2|D,,[A,CF]2|G,,[B,DF]2|D,,[A,CF]2|G,,[B,DF]2|D,,[A,CF]2|F,,[A,CF]2|B,,[B,DF]2|E,,[G,B,E]2|E,,[G,B,D]2|E,,[G,B,D]2|A,,[G,CE]2|E,,[G,B,E]2|A,,[F,A,D]2|D,,[A,DF]2|D,,[F,A,D]2|` },
+{ id: 'walkyries', t: 'La Chevauchée des Walkyries', by: 'Richard Wagner', cat: 'jeux', game: 'Frontier: Elite II', also: 'classique', key: 'Bm', m: '9/8', L: 1/8, bpm: 132, pat: 'arp6',
+  rh: `F|"Bm"B>FBd3B3|"Bm"d>Bdf3d3|"D"f>dfa3A3|"D"d>Adf6|"Bm"B>FBd3B3|"Bm"d>Bdf3d3|"D"f>dfa3A3|"F#"^c>Ac^a6|"Bm"b9|` },
+/* ---------- classiques ---------- */
+{ id: 'elise', t: 'Lettre à Élise (début)', by: 'Ludwig van Beethoven', cat: 'classique', key: 'Am', m: '3/8', L: 1/16, bpm: 66, orig: 1, noarr: 1,
+  chords: 'Am',
+  rh: `e^d|e^deB=dc|A2zCEA|B2zE^GB|c2zEe^d|e^deB=dc|A2zCEA|B2zEcB|A2zEe^d|e^deB=dc|A2zCEA|B2zE^GB|c2zEe^d|e^deB=dc|A2zCEA|B2zEcB|A2zBcd|e3Gfe|d3Fed|c3Edc|B2zEeE|eEe^de^d|e^deB=dc|A2zCEA|B2zE^GB|c2zEe^d|e^deB=dc|A2zCEA|B2zEcB|A4|`,
+  lh: `z2|z6|A,,E,A,z3|E,,E,^G,z3|A,,E,A,z3|z6|A,,E,A,z3|E,,E,^G,z3|A,,E,A,z3|z6|A,,E,A,z3|E,,E,^G,z3|A,,E,A,z3|z6|A,,E,A,z3|E,,E,^G,z3|A,,E,A,z3|C,G,Cz3|G,,G,B,z3|A,,E,A,z3|E,,E,z4|z6|z6|A,,E,A,z3|E,,E,^G,z3|A,,E,A,z3|z6|A,,E,A,z3|E,,E,^G,z3|A,,4|` },
+{ id: 'menuet', t: 'Menuet en sol', by: 'Christian Petzold (cahier d’Anna Magdalena Bach)', cat: 'classique', key: 'G', m: '3/4', L: 1/8, bpm: 116, orig: 1, pat: 'waltz',
+  rh: `"G"d2GABc|"G"d2G2G2|"C"e2cdef|"G"g2G2G2|"Am"c2dcBA|"G"B2cBAG|"D"F2GABG|"D"A6|"G"d2GABc|"G"d2G2G2|"C"e2cdef|"G"g2G2G2|"Am"c2dcBA|"G"B2cBAG|"D"A2BAGF|"G"G6|"G"b2gabg|"D"a2defd|"Em"g2efgd|"A"^c2BcA2|"A"AB^cdef|"Em"g2f2e2|"A"f2A2^c2|"D"d6|"G"d2GFG2|"C"e2GFG2|"G"d2c2B2|"D"AGFGA2|"D"DEFGAB|"Am"c2B2A2|"G"Bd"D"G2F2|"G"G6|`,
+  lh: `[G,B,D]4A,2|B,6|C6|B,6|A,6|G,6|D2B,2G,2|D2D,CB,A,|B,4A,2|G,2B,2G,2|C6|B,2CB,A,G,|A,4F,2|G,4B,2|C2D2D,2|G,4G,,2|G,6|F,6|E,2G,2E,2|A,4A,,2|A,6|B,2D2^C2|D2F,2A,2|D2D,2C2|B,2D2B,2|C2E2C2|B,2A,2G,2|D4z2|D,4F,2|E,2G,2F,2|G,2B,,2D,2|G,2D,2G,,2|` },
+{ id: 'canon', t: 'Canon en ré', by: 'Johann Pachelbel', cat: 'classique', key: 'D', m: '4/4', L: 1/4, bpm: 92, pat: 'arp',
+  rh: `"D"f2"A"e2|"Bm"d2"F#m"c2|"G"B2"D"A2|"G"B2"A"c2|"D"d2"A"c2|"Bm"B2"F#m"A2|"G"G2"D"F2|"G"G2"A"E2|"D"DF"A"AG|"Bm"FD"F#m"FE|"G"DB,"D"DA|"G"GB"A"AG|"D"FD"A"Ec|"Bm"df"F#m"aA|"G"BG"D"AF|"G"Dd"A"d>c|"D"dc"A"dD|"Bm"CA"F#m"EF|"G"Dd"D"cB|"G"cf"A"ab|"D"gf"A"eg|"Bm"fe"F#m"dc|"G"BA"D"GF|"G"EG"A"FE|"D"af/g/"A"af/g/|"Bm"a/A/B/c/"F#m"d/e/f/g/|"G"fd/e/"D"fF/G/|"G"A/B/A/G/"A"A/F/G/A/|"G"GB/A/"D"GF/E/|"Bm"F/E/D/E/"F#m"F/G/A/B/|"G"GB/A/"D"Bc/d/|"G"A/B/c/d/"A"e/f/g/a/|"D"f4|` },
+{ id: 'prelude', t: 'Prélude en do majeur', by: 'Jean-Sébastien Bach', cat: 'classique', key: 'C', m: '4/4', L: 1/16, bpm: 66, orig: 1, noarr: 1, gen: 'prelude' },
+{ id: 'nocturne', t: 'Nocturne op. 9 n° 2 (thème)', by: 'Frédéric Chopin', cat: 'classique', key: 'Eb', m: '12/8', L: 1/8, bpm: 96, pat: 'waltz8',
+  rh: `B|"Eb"g3-gfg"Bb7"f3"Eb"e2B|"C7"g2cc'2g"Fm"b3a2g|"Bb7"f3g2d"Cm"e3"F7"c3|"Bb7"Bd'c'bag"Bb7"acd"Eb"e2B|"Eb"g3-gfg"Bb7"f3"Eb"e2B|"C7"g2cc'2g"Fm"b3a2g|"Bb7"f3g2d"Cm"e3"F7"c3|"Bb7"Bd'c'bag"Bb7"acd"Eb"e2|` },
+{ id: 'turque', t: 'Marche turque', by: 'Wolfgang Amadeus Mozart', cat: 'classique', key: 'Am', m: '2/4', L: 1/16, bpm: 112, orig: 1, pat: 'oom',
+  rh: `BA^GA|"Am"c4dcBc|"Am"e4fe^de|"Am"ba^gaba^ga|"Am"c'4a2c'2|"Em"b2[^fa]2[eg]2[^fa]2|"Em"b2[^fa]2[eg]2[^fa]2|"Em"b2[^fa]2[eg]2[^d^f]2|"Em"e4BA^GA|"Am"c4dcBc|"Am"e4fe^de|"Am"ba^gaba^ga|"Am"c'4a2b2|"Am"c'2b2a2^g2|"Dm"a2e2f2d2|"Am"c4"E"B4|"Am"A4[ce]2[df]2|"C"[eg]2[eg]2agfe|"G"[Bd]4[ce]2[df]2|"C"[eg]2[eg]2agfe|"G"[Bd]4[Ac]2[Bd]2|"Am"[ce]2[ce]2fedc|"E"[^GB]4[Ac]2[Bd]2|"Am"[ce]2[ce]2fedc|"E"[^GB]4BA^GA|"Am"c4dcBc|"Am"e4fe^de|"Am"ba^gaba^ga|"Am"c'4a2b2|"Am"c'2b2a2^g2|"Dm"a2e2f2d2|"Am"c4"E"B4|"Am"A4|`,
+  lh: `z4|A,2[CE]2[CE]2[CE]2|A,2[CE]2[CE]2[CE]2|A,2[CE]2A,2[CE]2|A,2[CE]2[CE]2[CE]2|E,2[B,E]2[B,E]2[B,E]2|E,2[B,E]2[B,E]2[B,E]2|E,2[B,E]2B,,2B,2|E,4z4|A,2[CE]2[CE]2[CE]2|A,2[CE]2[CE]2[CE]2|A,2[CE]2A,2[CE]2|F,2[A,^D]2[A,D]2[A,D]2|E,2[A,E]2D,2[F,B,]2|C,2[E,A,]2D,2[F,B,]2|[E,A,]2[E,A,]2[E,^G,]2[E,G,]2|[A,,A,]4z4|C,2C2E,2E2|G,4z4|C,2C2E,2E2|G,4z4|A,,2A,2C,2C2|E,4z4|A,,2A,2C,2C2|E,4z4|A,2[CE]2[CE]2[CE]2|A,2[CE]2[CE]2[CE]2|A,2[CE]2A,2[CE]2|F,2[A,^D]2[A,D]2[A,D]2|E,2[A,E]2D,2[F,B,]2|C,2[E,A,]2D,2[F,B,]2|[E,A,]2[E,A,]2[E,^G,]2[E,G,]2|[A,,A,]4|` },
+{ id: 'entertainer', t: 'The Entertainer', by: 'Scott Joplin', cat: 'classique', key: 'C', m: '2/4', L: 1/16, bpm: 76, pat: 'oom',
+  rh: `D^D|"C"Ec2E"C7"c2Ec-|"F"c4"C"zcd^d|"C"ecde2"G7"Bd2|"C"c6D^D|"C"Ec2E"C7"c2Ec-|"F"c6AG|"D7"^FAce2dcA|"G7"d6D^D|"C"Ec2E"C7"c2Ec-|"F"c4"C"zcd^d|"C"ecde2"G7"Bd2|"C"c6cd|"C"ecde2"C7"cdc|"F"ecde2"Fm"cdc|"C"ecde2"G7"Bd2|"C"c4z2|` },
+{ id: 'symph40', t: 'Symphonie n° 40', by: 'Wolfgang Amadeus Mozart', cat: 'classique', key: 'Gm', m: '4/4', L: 1/8, bpm: 160, pat: 'alb',
+  rh: `ed|"Gm"d2edd2ed|"Gm"d2b2z2ba|"Gm"g2gf"Eb"e2ed|"Cm"c2c2z2dc|"D7"c2dcc2dc|"D7"c2a2z2ag|"D7"^f2fed2dc|"Gm"B2B2z2ed|"Gm"d2edd2ed|"Gm"d2b2z2ba|"Gm"g2gf"Eb"e2ed|"Cm"c2c2z2dc|"D7"c2dcc2dc|"D7"c2a2z2ag|"D7"^f2fed2dc|"Gm"B2B2G2|` },
+{ id: 'petitenuit', t: 'Une petite musique de nuit', by: 'Wolfgang Amadeus Mozart', cat: 'classique', key: 'G', m: '4/4', L: 1/8, bpm: 132, pat: 'alb',
+  rh: `"G"G2zDG2zD|"G"GDGBd2z2|"D"c2zAc2zA|"D"cAFAD2z2|"G"G2G3BAG|"D"GFF3AcF|"G"AGG3BAG|"D"GFF3AcF|"G"G2zDG2zD|"G"GDGBd2z2|"D"c2zAc2zA|"D"cAFA"G"G4|` },
+{ id: 'cygnes', t: 'Le Lac des cygnes', by: 'Piotr Ilitch Tchaïkovski', cat: 'classique', key: 'Am', m: '4/4', L: 1/8, bpm: 88, pat: 'arp',
+  rh: `"Am"e4ABcd|"Am"e3ce3c|"Am"e3A"F"cAFc|"Am"A4zdcB|"Am"e4ABcd|"Am"e3ce3c|"Am"e3A"F"cAFc|"Am"A8|` },
+{ id: 'cancan', t: 'Le Cancan (Orphée aux Enfers)', by: 'Jacques Offenbach', cat: 'classique', key: 'C', m: '2/4', L: 1/8, bpm: 132, pat: 'oom',
+  rh: `"C"C4|"G"DFED|"C"G2G2|"C"GAEF|"G"D2D2|"G"DFED|"C"CcBA|"G"GFED|"C"C4|"G"DFED|"C"G2G2|"C"GAEF|"G"D2D2|"G"DFED|"C"CG"G"DE|"C"C4|` },
+{ id: 'tell', t: 'Guillaume Tell (galop)', by: 'Gioachino Rossini', cat: 'classique', key: 'C', m: '2/4', L: 1/16, bpm: 132, pat: 'oom',
+  rh: `GG|"C"G2GGG2GG|"C"c2d2e2GG|"C"G2GGc2e2|"G"d2B2G2GG|"C"G2GGG2GG|"C"c2d2e2ce|"C"g5"G"fed|"C"c2e2c2GG|"C"G2GGG2GG|"C"c2d2e2GG|"C"G2GGc2e2|"G"d2B2G2GG|"C"G2GGG2GG|"C"c2d2e2ce|"C"g5"G"fed|"C"c2e2c2|` },
+{ id: 'printemps', t: 'Le Printemps', by: 'Antonio Vivaldi', cat: 'classique', key: 'C', m: '4/4', L: 1/8, bpm: 104, pat: 'oom',
+  rh: `c2|"C"e2e2e2dc|"C"g6gf|"C"e2e2e2dc|"C"g6gf|"C"e2fg"F"f2e2|"G"d6c2|"C"e2e2e2dc|"C"g6gf|"C"e2e2e2dc|"C"g6gf|"C"e2fg"G"f2d2|"C"c6|` },
+{ id: 'toccata', t: 'Toccata en ré mineur (début)', by: 'Jean-Sébastien Bach', cat: 'classique', key: 'Dm', m: '4/4', L: 1/16, bpm: 60, orig: 1, noarr: 1,
+  rh: `aga6z4gfed|^c4d8z4|AGA6z2E2F2^C2|D8z8|A,G,A,6z4G,F,E,D,|^C,4D,8z4|^C4[CE]4[CEG]4[CEGB]4|[D^FA]16|`,
+  lh: `AGA6z4GFED|^C4D8z4|A,G,A,6z2E,2F,2^C,2|D,8z8|A,,G,,A,,6z4G,,F,,E,,D,,|^C,,4D,,8z4|D,,16|[D,,D,]16|` },
+/* ---------- airs du monde ---------- */
+{ id: 'bellaciao', t: 'Bella Ciao', by: 'Chant populaire italien', cat: 'monde', key: 'Am', m: '4/4', L: 1/8, bpm: 126, pat: 'oom',
+  rh: `"Am"zEABcA3|"Am"zEABcA3|"Am"zEABc2BA|"Am"c2BA"E"e2e2|"Dm"zedeff3|"Am"zfedfe3|"E"zedcB2e2|"Am"c2"E"B2"Am"A4|"Dm"zedeff3|"Am"zfedfe3|"E"zedcB2e2|"Am"c2"E"B2"Am"A4|` },
+{ id: 'auldlang', t: 'Ce n’est qu’un au revoir', by: 'Air traditionnel écossais', cat: 'monde', key: 'C', m: '4/4', L: 1/8, bpm: 100, pat: 'alb',
+  rh: `G2|"C"c3cc2e2|"G"d3cd2e2|"C"c3ce2g2|"F"a6a2|"C"g3ee2c2|"G"d3cd2e2|"F"c3A"G"A2G2|"C"c6a2|"C"g3ee2c2|"G"d3cd2a2|"C"g3ee2g2|"F"a6a2|"C"g3ee2c2|"G"d3cd2e2|"F"c3A"G"A2G2|"C"c6|` },
+{ id: 'sakura', t: 'Sakura, sakura', by: 'Chant traditionnel japonais', cat: 'monde', key: 'Am', m: '4/4', L: 1/4, bpm: 80, pat: 'arp',
+  rh: `"Am"AAB2|"Am"AAB2|"Am"ABcB|"F"AB/A/F2|"Am"ECEF|"Am"EE/C/"E"B,2|"Am"ABcB|"F"AB/A/F2|"Am"ECEF|"Am"EE/C/"E"B,2|"Am"AAB2|"Am"AAB2|"F"EFB/A/F|"Am"E4|` },
+/* ---------- créations originales, façon musique de jeu ---------- */
+{ id: 'village', t: 'Le village au matin', by: 'Création originale', cat: 'jeux', style: 'Aventure', key: 'C', m: '3/4', L: 1/8, bpm: 112, pat: 'waltz',
+  rh: `"C"G2e3d|"Am"c4A2|"F"A2c3B|"G"G6|"C"G2e3d|"Am"c2d2e2|"F"f2e2c2|"G"d6|"F"a3gf2|"C"g3fe2|"Dm"f3ed2|"G"e2d2B2|"C"G2e3d|"Am"c4A2|"F"A2c2"G"B2|"C"c6|` },
+{ id: 'lucioles', t: 'La forêt des lucioles', by: 'Création originale', cat: 'jeux', style: 'Exploration', key: 'Am', m: '4/4', L: 1/8, bpm: 84, pat: 'arp',
+  rh: `"Am"A2ced2c2|"F"c2A2F4|"C"G2ced2c2|"G"B6z2|"Am"A2cea2g2|"F"f2e2c4|"Dm"d2f2"E"e2^g2|"Am"a8|"F"a2c'2b2a2|"G"g2b2a2g2|"Em"e2g2b2g2|"Am"a4e4|"F"f2a2g2f2|"C"e2g2c4|"Dm"d2f2"E"e2B2|"Am"A8|` },
+{ id: 'donjon', t: 'Le donjon de cristal', by: 'Création originale', cat: 'jeux', style: 'Mystère', key: 'Em', m: '6/8', L: 1/8, bpm: 108, pat: 'arp6',
+  rh: `"Em"E2GB2e|"C"d2cG3|"Am"A2ce2d|"B7"B6|"Em"E2GB2e|"C"g2ec3|"Am"c2B"B7"A2F|"Em"E6|"Em"e2fg2a|"D"f2dA3|"C"g2ec3|"B7"^d2fb3|"Em"b2ge2g|"C"a2ge3|"Am"c2B"B7"A2F|"Em"E6|` },
+{ id: 'potions', t: 'La boutique de potions', by: 'Création originale', cat: 'jeux', style: 'Boutique', key: 'G', m: '4/4', L: 1/8, bpm: 116, pat: 'oom',
+  rh: `"G"Bd2Bd4|"E7"Bd2B^G4|"Am"Ac2Ae4|"D7"FA2Fc4|"G"Bd2Bg4|"E7"fe2dB4|"Am"Ac2e"D7"dcAF|"G"G8|"C"eg2ec4|"G"dg2dB4|"A7"^cegea4|"D7"f2d2A4|"G"Bd2Bg4|"E7"fe2dB4|"Am"Ac2e"D7"dcAF|"G"G8|` },
+{ id: 'turbo', t: 'Turbo pixel', by: 'Création originale', cat: 'jeux', style: 'Course 8 bits', key: 'C', m: '4/4', L: 1/8, bpm: 138, pat: 'oom',
+  rh: `"C"c2ceg2e2|"G"d2dBG4|"Am"A2Ace2c2|"F"f2edc4|"C"c2ceg2c'2|"G"b2agd4|"F"a2gf"G"g2fd|"C"c8|"F"f2fac'2a2|"C"g2gec4|"Dm"d2dfa2f2|"G"g2fed4|"F"f2fac'2a2|"C"g2ec"Am"A2c2|"Dm"d2f2"G"B2d2|"C"c8|` },
+{ id: 'boss', t: 'Boss final', by: 'Création originale', cat: 'jeux', style: 'Combat', key: 'Dm', m: '4/4', L: 1/8, bpm: 152, pat: 'pulse',
+  rh: `"Dm"DDdDcDAD|"Dm"FEDEFGA2|"Bb"BBfBdBFB|"C"GcegecG2|"Dm"DDdDcDAD|"Gm"GABGdcB2|"A7"A^cecgecA|"Dm"d4d4|"Dm"f3ed2A2|"Bb"d3cB2F2|"Gm"B3AG2B2|"A7"A4^c4|"Dm"f3ed2a2|"Bb"g2f2d4|"Gm"gfdB"A7"A2^c2|"Dm"d8|` },
+{ id: 'generique', t: 'Générique de fin', by: 'Création originale', cat: 'jeux', style: 'Émotion', key: 'F', m: '4/4', L: 1/8, bpm: 76, pat: 'arp',
+  rh: `"F"A3Bc2f2|"C"e3dc4|"Dm"d3ef2a2|"Bb"g3fd4|"F"c3df2a2|"C"g3ag2e2|"Bb"d2f2"C"e2g2|"F"f8|"Bb"b3ag2f2|"F"a3gf2c2|"Gm"B2d2g2f2|"C"e4g4|"Bb"b3a"C"g2b2|"Am"a2g2"Dm"f2d2|"Gm"B2d2"C"c2e2|"F"f8|` },
+];
+const PRELUDE_BARS = `C E G c e;C D A d f;B, D G d f;C E G c e;C E A e a;C D ^F A d;B, D G d g;B, C E G c;A, C E G c;D, A, D ^F c;G, B, D G B;G, _B, E G ^c;F, A, D A d;F, _A, D F B;E, G, C G c;E, F, A, C F;D, F, A, C F;G,, D, G, B, F;C, E, G, C E;C, G, _B, C E;F,, F, A, C E;^F,, C, A, C _E;_A,, F, B, C D;G,, F, G, B, D;G,, E, G, C E;G,, D, G, C F;G,, D, G, B, F;G,, _E, A, C ^F;G,, E, G, C G;G,, D, G, C F;G,, D, G, B, F;C,, C, G, _B, E`.split(';').map(b => b.trim().split(' '));
+{
+  const s = SONGS.find(x => x.id === 'prelude');
+  let r = '', l = '', l2 = '';
+  for (const [a, b, c, d, e] of PRELUDE_BARS) {
+    r += (`z2` + c + d + e + c + d + e).repeat(2) + '|';
+    l += (a + '8').repeat(2) + '|'; l2 += (`z` + b + '7').repeat(2) + '|';
+  }
+  s.rh = r + `z2F,A,CFCA,CA,F,A,F,D,F,D,|z2GBdfdBdBGBDFED|[EGc]16|`;
+  s.lh = [l + `C,,16|C,,16|[C,,C,]16|`, l2 + `zC,15|zB,,15|z16|`];
+}
+if (typeof module !== 'undefined') module.exports = SONGS;
