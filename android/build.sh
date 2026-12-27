@@ -6,8 +6,8 @@ cd "$(dirname "$0")"
 SDK=${SDK:-/c/claude/tablette/streamdeck/sdk}
 BT=${BT:-$SDK/build-tools}
 JAR=${JAR:-$SDK/platform/android.jar}
-VERSION_CODE=${VERSION_CODE:-4}
-VERSION_NAME=${VERSION_NAME:-2.2}
+VERSION_CODE=${VERSION_CODE:-5}
+VERSION_NAME=${VERSION_NAME:-2.3}
 APK=${APK:-../Clavelune.apk}
 OUT=build
 # Signing password: KEYPASS, or android/keystore.pass (never committed)

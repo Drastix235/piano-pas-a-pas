@@ -4,7 +4,7 @@ An Android app that teaches you piano (formerly *Piano Pas à Pas*). It follows 
 
 **[Download the APK](https://github.com/Drastix235/piano-pas-a-pas/releases/latest/download/Clavelune.apk)** (less than 1 MB, Android 8 or later)
 
-> The app interface is in French. Version 2.2 has been tested on a PC only (simulated players and simulated phone-microphone sound), not yet on a physical phone or with a real USB keyboard: bug reports are welcome.
+> The app interface is in French. Version 2.3 has been tested on a PC only (simulated players and simulated phone-microphone sound), not yet on a physical phone or with a real USB keyboard: bug reports are welcome.
 
 ![Falling notes and keyboard](docs/game.png)
 
@@ -31,7 +31,7 @@ An Android app that teaches you piano (formerly *Piano Pas à Pas*). It follows 
 ## Install on your phone
 
 1. Open this page on your phone and tap **Download the APK** above.
-2. Open the downloaded file. If Android asks, allow your browser to install apps. Version 2.2 installs over earlier versions and keeps your progress.
+2. Open the downloaded file. If Android asks, allow your browser to install apps. Version 2.3 installs over earlier versions and keeps your progress.
 3. Microphone: allow it, and put the phone on or next to the piano.
 4. USB‑C: connect the keyboard with a cable that carries data (add an OTG adapter if the keyboard has a square USB plug).
 5. Check that your notes arrive: *Profil > Réglages > Tester mon piano*.

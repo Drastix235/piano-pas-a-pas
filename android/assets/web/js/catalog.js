@@ -74,7 +74,11 @@ const Catalog = (() => {
     Stranger Things, générique|Stranger Things|stranger things
     A Thousand Years|Twilight
     Hakuna Matata|Le Roi lion
-    Ce rêve bleu|Aladdin|whole new world`), ...L('tubes', `
+    Ce rêve bleu|Aladdin|whole new world
+    Lux Aeterna|Requiem for a Dream|requiem dream
+    Il était une fois dans l’Ouest|Ennio Morricone|once upon time west
+    Somewhere in My Memory|Maman, j’ai raté l’avion|home alone
+    Shallow|A Star Is Born|shallow gaga;shallow cooper`), ...L('tubes', `
     Someone Like You|Adele
     Easy on Me|Adele
     Bohemian Rhapsody|Queen
@@ -118,7 +122,19 @@ const Catalog = (() => {
     Alors on danse|Stromae
     Dernière danse|Indila
     Voilà|Barbara Pravi
-    Balance ton quoi|Angèle`)];
+    Balance ton quoi|Angèle
+    Someone You Loved|Lewis Capaldi
+    Welcome to the Black Parade|My Chemical Romance|black parade
+    All I Want for Christmas Is You|Mariah Carey|all want christmas
+    Last Christmas|Wham!
+    Jingle Bell Rock|Bobby Helms
+    White Christmas|Irving Berlin
+    Lean on Me|Bill Withers
+    My Future|Billie Eilish
+    Ocean Eyes|Billie Eilish
+    Stay with Me|Sam Smith
+    Let Her Go|Passenger
+    Creep|Radiohead`)];
   const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(), STOP = /^(le|la|les|un|une|de|du|des|d|l|s|the|a|an|of|in|on|to|et|theme|generique)$/;
   const words = s => norm(s).split(' ').filter(w => w && !STOP.test(w));
   /** Reconnaît un titre connu dans le nom d'un fichier. Un titre d'un seul mot demande aussi l'auteur, ou rien d'autre dans le nom. */
