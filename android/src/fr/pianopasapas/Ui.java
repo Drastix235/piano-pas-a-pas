@@ -2,7 +2,7 @@ package fr.pianopasapas;
 
 /** Petite tâche à faire sur le fil de l'interface. */
 final class Ui implements Runnable {
-    static final int READY = 0, ASK = 1, ORIENT = 2, KEEP = 3, PICK = 4, EXIT = 5, SEND = 6;
+    static final int READY = 0, ASK = 1, ORIENT = 2, KEEP = 3, PICK = 4, EXIT = 5, SEND = 6, SCAN = 7;
     private final MainActivity a;
     private final int what;
     private final Object arg;
@@ -25,6 +25,7 @@ final class Ui implements Runnable {
                 break;
             case KEEP: a.keepOn((Boolean) arg); break;
             case PICK: a.pick(); break;
+            case SCAN: ((MidiIn) arg).scan(); break;
             case EXIT: a.finish(); break;
             default: a.send((String) arg);
         }

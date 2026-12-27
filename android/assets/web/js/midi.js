@@ -1,5 +1,5 @@
 'use strict';
-/* Import de fichiers MIDI : lecture, séparation des mains, puis création de plusieurs versions de difficulté. */
+/* Import de fichiers MIDI : lecture, séparation des mains, les trois niveaux sont ensuite créés par arrange.js. */
 const Midi = (() => {
   function parse(u8) {
     let p = 0; const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
@@ -75,14 +75,8 @@ const Midi = (() => {
     const len = Math.ceil(Math.max(...[...R, ...L].map(n => n.t + n.d)) / barLen - 1e-6) * barLen, bars = []; for (let t = 0; t <= len + 1e-6; t += barLen) bars.push(t);
     let tw = 0, bpm = 0; const te = f.tempos.length ? f.tempos : [{ t: 0, bpm: 120 }];
     te.forEach((x, i) => { const w = Math.max(.01, Math.min(off + len, te[i + 1]?.t ?? 1e9) - x.t); if (w > tw) { tw = w; bpm = x.bpm; } });
-    const key = guessKey([...R, ...L]), sky = []; for (const n of [...R].sort((a, b) => a.t - b.t || b.m - a.m)) if (!sky.length || n.t - sky[sky.length - 1].t > .01) sky.push({ ...n });
-    sky.forEach((n, i) => { if (sky[i + 1]) n.d = Math.min(n.d, sky[i + 1].t - n.t); });
-    const bass = []; for (const b of bars.slice(0, -1)) for (const h of (barLen >= 4 ? [0, barLen / 2] : [0])) { const c = L.filter(n => n.t >= b + h - .01 && n.t < b + h + .55); if (c.length) { const m = c.reduce((a, n) => n.m < a.m ? n : a).m; bass.push({ t: b + h, d: barLen >= 4 ? barLen / 2 : barLen, m: m < 36 ? m + 12 : m }); } }
-    const sh = Arrange.easyShift(sky, key), mv = (ns, h, s = 0) => ns.map(n => ({ t: n.t, d: n.d, m: n.m + s, h })), com = { bpm: Math.round(Math.max(40, Math.min(220, bpm))), meter: me.n + '/' + me.d, bars, len, pickup: 0, barLen };
-    const arr = { mel: { ...com, bpm: Math.round(com.bpm * .85), key: Music.transposeKey(key, sh), notes: mv(sky, 'R', sh) } }, kinds = ['mel'];
-    if (bass.length) { arr.bas = { ...com, bpm: Math.round(com.bpm * .9), key: Music.transposeKey(key, sh), notes: [...mv(sky, 'R', sh), ...mv(bass, 'L', sh)] }; kinds.push('bas'); }
-    if (L.length || R.length > sky.length) { arr.orig = { ...com, key, notes: [...mv(R, 'R'), ...mv(L, 'L')] }; kinds.push('orig'); }
-    return { id: 'u' + Date.now().toString(36), t: title, by: 'Importé', cat: 'perso', user: true, key, m: com.meter, bpm: com.bpm, arr, kinds };
+    const T = ns => ns.map(n => [+n.t.toFixed(4), +n.d.toFixed(4), n.m]);
+    return { id: 'u' + Date.now().toString(36), t: title, by: 'Importé', cat: 'perso', user: true, key: guessKey([...R, ...L]), m: me.n + '/' + me.d, bpm: Math.round(Math.max(40, Math.min(220, bpm))), bl: [[barLen, bars.length - 1]], raw: { R: T(R), L: T(L) } };
   }
   return { parse, toSong, guessKey };
 })();

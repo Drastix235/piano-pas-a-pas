@@ -49,15 +49,15 @@ const Skill = (() => {
     const list = [];
     for (const s of songs) {
       let best = null;
-      for (const k of Arrange.kinds(s)) {
-        const a = Arrange.get(s, k), h = hist[a.id], e = predict(p, a);
+      for (const k of Arrange.kinds(s)) for (const hands of k === 'f' && p.g < 18 ? ['RL', 'R'] : ['RL']) {
+        const a = Arrange.info(s, k), h = hist[a.id], e = predict(p, a, { hands });
         let sc = 1 - Math.abs(e - target) * 2.4;
         if (e < .5) sc -= .5;
         if (h && h.best >= .93) sc -= .7; else if (h && h.best >= .85) sc -= .3;
         if (h && h.best < .85 && now - h.last < 4 * 864e5) sc += .18;                     // finir ce qui est commencé
-        if (!best || sc > best.sc) best = { s, a, e, sc };
+        if (!best || sc > best.sc) best = { s, a, e, sc, hands };
       }
-      if (likes.includes(s.cat) || likes.includes(s.also)) best.sc += .22;
+      if (likes.includes(s.cat) || likes.includes(s.also)) best.sc += .22; if (/^(Exercice en huit|Danse suédoise|Étude mélodique)/.test(s.t)) best.sc -= .25; if (a_long(best.a)) best.sc -= .1;
       const last = Math.max(0, ...Arrange.kinds(s).map(k => hist[s.id + ':' + k]?.last || 0));
       if (now - last < 36e5 * 20) best.sc -= .3;
       best.sc += (hash(s.id + new Date(now).toDateString()) % 100) / 700;                   // un peu de variété chaque jour
@@ -68,6 +68,7 @@ const Skill = (() => {
     for (const x of list) { const c = x.s.cat; if ((cats[c] || 0) >= Math.ceil(n / 2)) continue; cats[c] = (cats[c] || 0) + 1; out.push(x); if (out.length === n) break; }
     return out;
   }
+  const a_long = a => a.secs > 420;
   const hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
   const weakest = p => Object.keys(DIMS).reduce((a, b) => p.d[b] < p.d[a] ? b : a);
   const title = g => ['Premiers pas', 'Débutant', 'Débutant confirmé', 'Amateur', 'Amateur confirmé', 'Intermédiaire', 'Intermédiaire confirmé', 'Avancé', 'Très avancé', 'Virtuose'][Arrange.level(g) - 1];

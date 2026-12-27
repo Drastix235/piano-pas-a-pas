@@ -3,11 +3,11 @@
 if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };
 /* Dessin de la scène de jeu : portée défilante, notes qui tombent, clavier. */
 class Stage {
-  constructor(cv, opt = {}) { this.cv = cv; this.c = cv.getContext('2d'); this.o = { view: 'both', names: true, fingers: true, keys: 'all', lang: 'fr', hint: true, ...opt }; this.pressed = new Map(); this.marks = []; this.pos = 0; this.st = []; this.target = new Set(); this.ptr = new Map(); this.resize(); }
+  constructor(cv, opt = {}) { this.cv = cv; this.c = cv.getContext('2d'); this.o = { view: 'fall', names: true, fingers: true, keys: 'all', lang: 'fr', hint: true, ...opt }; this.pressed = new Map(); this.marks = []; this.parts = []; this.glow = null; this.pos = 0; this.st = []; this.target = new Set(); this.ptr = new Map(); this.resize(); }
   resize() { const r = this.cv.getBoundingClientRect(), k = Math.min(2, devicePixelRatio || 1); this.W = r.width; this.H = r.height; this.cv.width = Math.round(r.width * k); this.cv.height = Math.round(r.height * k); this.c.setTransform(k, 0, 0, k, 0, 0); this.css(); this.layout(); }
-  css() { const g = getComputedStyle(this.cv), v = n => g.getPropertyValue(n).trim(); this.col = { R: v('--rh'), L: v('--lh'), ink: v('--ink'), paper: v('--paper'), dim: v('--dim'), line: v('--staff'), ok: v('--ok'), bad: v('--bad'), stage: v('--stage'), lane: v('--lane') }; }
+  css() { const g = getComputedStyle(this.cv), v = n => g.getPropertyValue(n).trim(); this.col = { R: v('--rh'), L: v('--lh'), R2: v('--rh2'), L2: v('--lh2'), ok2: v('--ok2'), glow: v('--glow'), ink: v('--ink'), paper: v('--paper'), dim: v('--dim'), line: v('--staff'), ok: v('--ok'), bad: v('--bad'), stage: v('--stage'), lane: v('--lane') }; }
   load(arr, range) {
-    this.a = arr; this.st = new Uint8Array(arr.notes.length); this.prep();
+    this.a = arr; this.st = new Uint8Array(arr.notes.length); this.g = null; this.maxD = Math.max(...arr.notes.map(n => n.d));
     let lo = Math.min(...arr.notes.map(n => n.m)), hi = Math.max(...arr.notes.map(n => n.m)); if (range) { lo = Math.min(lo, range[0]); hi = Math.max(hi, range[1]); }
     this.setRange(lo, hi); this.layout();
   }
@@ -20,7 +20,7 @@ class Stage {
   }
   layout() {
     if (!this.a && !this.lo) this.setRange(48, 84);
-    const { W, H } = this, v = this.o.view; this.kh = v === 'keys' ? H : Math.max(78, Math.min(200, H * (H > W ? .24 : .3)));
+    const { W, H } = this, v = this.o.view; this.kh = v === 'keys' ? H : Math.max(78, Math.min(200, H * (H > W ? .24 : .31)));
     this.ky = H - this.kh; this.kw = W / this.nw;
     const top = this.ky, grand = this.a && this.a.hasL && this.a.hasR; this.grand = grand;
     this.sh = v === 'staff' ? top : v === 'both' ? Math.min(top * (grand ? .56 : .46), grand ? 330 : 200) : 0; this.fy = this.sh; this.fh = top - this.sh;
@@ -67,11 +67,16 @@ class Stage {
     this.keys();
     const t = performance.now(); this.marks = this.marks.filter(m => t - m.t < 650);
     for (const m of this.marks) { const k = (t - m.t) / 650; c.globalAlpha = 1 - k; c.strokeStyle = m.c; c.lineWidth = 3 * (1 - k) + .5; c.beginPath(); c.arc(m.x, m.y, 8 + 26 * k, 0, 7); c.stroke(); c.globalAlpha = 1; }
+    this.parts = this.parts.filter(p => t - p.t < p.l); c.fillStyle = col.ok; for (const p of this.parts) { const s = (t - p.t) / 1000; c.globalAlpha = 1 - (t - p.t) / p.l; c.beginPath(); c.arc(p.x + p.vx * s, this.ky + p.vy * s + 220 * s * s, p.r, 0, 7); c.fill(); } c.globalAlpha = 1;
   }
-  mark(m, ok) { const k = this.kx[m]; if (k) this.marks.push({ x: k.x + k.w / 2, y: this.ky, t: performance.now(), c: ok ? this.col.ok : this.col.bad }); }
+  mark(m, ok) {
+    const k = this.kx[m]; if (!k) return; const x = k.x + k.w / 2, t = performance.now(); this.marks.push({ x, y: this.ky, t, c: ok ? this.col.ok : this.col.bad });
+    if (ok && this.parts.length < 90) for (let i = 0; i < 9; i++) this.parts.push({ x: x + (Math.random() - .5) * k.w, vx: (Math.random() - .5) * 90, vy: -60 - Math.random() * 170, t, l: 380 + Math.random() * 380, r: 1.2 + Math.random() * 2.2 });
+  }
   colorOf(n) { const s = this.st[n.i]; return s === 1 ? this.col.ok : s === 2 ? this.col.bad : this.col[n.h]; }
 
   staff() {
+    if (!this.g) this.prep();
     const { c, W, sp, a, col } = this, hands = [a.hasR && 'R', a.hasL && 'L'].filter(Boolean); c.fillStyle = col.paper; c.fillRect(0, 0, W, this.sh);
     const X = t => this.x0 + (t - this.pos) * this.ppb, vis = (t, d = 0) => { const x = X(t); return x < W + 60 && X(t + d) > -40; };
     const top = h => this.yOf(h === 'R' ? 38 : 26, h), bot = h => this.yOf(h === 'R' ? 30 : 18, h);
@@ -154,28 +159,44 @@ class Stage {
     for (const q of [-.5, .5]) { c.beginPath(); c.arc(...P(2.6, q), s * .19, 0, 7); c.fill(); } c.restore();
   }
 
+  /** Première note qui peut encore être visible (les notes sont triées par temps). */
+  first(t) { const n = this.a.notes; let a = 0, b = n.length; while (a < b) { const c = (a + b) >> 1; if (n[c].t < t) a = c + 1; else b = c; } return a; }
   fall() {
     const { c, W, a, col } = this, y0 = this.fy, yb = this.ky, Y = t => yb - (t - this.pos) * this.fpb; c.save(); c.beginPath(); c.rect(0, y0, W, this.fh); c.clip(); c.fillStyle = col.stage; c.fillRect(0, y0, W, this.fh);
     c.fillStyle = col.lane; for (let m = this.lo; m <= this.hi; m++) if (Music.isBlack(m)) c.fillRect(this.kx[m].x, y0, this.kx[m].w, this.fh);
     c.strokeStyle = col.lane; c.lineWidth = 1; c.beginPath(); for (let m = this.lo; m <= this.hi; m++) if (m % 12 === 0 || m % 12 === 5) { c.moveTo(this.kx[m].x, y0); c.lineTo(this.kx[m].x, yb); } c.stroke();
-    c.strokeStyle = 'rgba(255,255,255,.16)'; c.beginPath(); for (const b of a.bars) { const y = Y(b); if (y > y0 && y < yb) { c.moveTo(0, y); c.lineTo(W, y); } } c.stroke(); const r = Math.min(7, this.kw * .16);
-    for (const n of a.notes) {
-      const y1 = Y(n.t), y2 = Y(n.t + n.d) + 2; if (y1 < y0 - 2 || y2 > yb + 2) continue; const k = this.kx[n.m]; if (!k) continue; const x = k.x + (k.b ? 0 : k.w * .1), w = k.b ? k.w : k.w * .8, h = Math.max(6, y1 - y2 - 1), ghost = this.ghost && this.ghost(n);
-      c.globalAlpha = ghost ? .28 : 1; c.fillStyle = this.colorOf(n); c.beginPath(); c.roundRect(x, y1 - h, w, h, r); c.fill(); if (k.b) { c.fillStyle = 'rgba(0,0,0,.28)'; c.fill(); }
-      if (!ghost) { c.fillStyle = '#fff'; c.textAlign = 'center'; const fs = Math.max(9, Math.min(15, w * .42)); if (this.o.names && h > fs + 4 && w > 15) { c.font = `700 ${fs}px sans-serif`; c.fillText(Music.name(n.m, a.key, this.o.lang), x + w / 2, y1 - 6); } if (this.o.fingers && n.f && h > fs * 2.3 + 8 && w > 12) { c.globalAlpha = .8; c.font = `${fs * .9}px sans-serif`; c.fillText(n.f, x + w / 2, y1 - 9 - fs); } }
+    const gh = Math.min(150, this.fh * .5), g = c.createLinearGradient(0, yb - gh, 0, yb); g.addColorStop(0, col.glow + '00'); g.addColorStop(1, col.glow + '3d'); c.fillStyle = g; c.fillRect(0, yb - gh, W, gh);
+    if (this.loop) { c.fillStyle = col.glow; c.globalAlpha = .07; const u = Math.max(y0, Y(this.loop[1])), v = Math.min(yb, Y(this.loop[0])); if (v > u) c.fillRect(0, u, W, v - u); c.globalAlpha = 1; }
+    c.strokeStyle = 'rgba(255,235,215,.13)'; c.beginPath(); for (const b of a.bars) { const y = Y(b); if (y > y0 && y < yb) { c.moveTo(0, y); c.lineTo(W, y); } } c.stroke();
+    const r = Math.min(8, this.kw * .2), tMax = this.pos + this.fh / this.fpb + .1, N = a.notes;
+    for (let i = this.first(this.pos - this.maxD - .2); i < N.length; i++) {
+      const n = N[i]; if (n.t > tMax) break; const y1 = Y(n.t), y2 = Y(n.t + n.d) + 2; if (y2 > yb + 2) continue; const k = this.kx[n.m]; if (!k) continue;
+      const x = k.x + (k.b ? 0 : k.w * .08), w = k.b ? k.w : k.w * .84, h = Math.max(7, y1 - y2 - 1), ghost = this.ghost && this.ghost(n), s = this.st[n.i], base = s === 1 ? (k.b ? col.ok2 : col.ok) : s === 2 ? col.bad : k.b ? col[n.h + '2'] : col[n.h];
+      if (!ghost && (s === 1 && y1 >= yb || this.target.has(i))) { c.globalAlpha = .28; c.fillStyle = base; c.beginPath(); c.roundRect(x - 5, y1 - h - 5, w + 10, h + 10, r + 5); c.fill(); }
+      c.globalAlpha = ghost ? .3 : 1; c.fillStyle = base; c.beginPath(); c.roundRect(x, y1 - h, w, h, r); c.fill();
+      if (!ghost) {
+        c.fillStyle = 'rgba(255,255,255,.28)'; c.beginPath(); c.roundRect(x + 2.5, y1 - h + 2, Math.max(1, w - 5), 2.5, 2); c.fill();
+        const fs = Math.max(9, Math.min(16, w * .44)); c.textAlign = 'center'; c.fillStyle = '#170a03'; let y = y1 - 6;
+        if (this.o.names && h > fs + 5 && w > 15) { c.font = `800 ${fs}px sans-serif`; c.fillText(Music.name(n.m, a.key, this.o.lang), x + w / 2, y); y -= fs + 3; }
+        if (this.o.fingers && n.f && w > 11 && h > y1 - y + fs) { c.font = `700 ${fs * .92}px sans-serif`; c.globalAlpha = .72; c.fillText(n.f, x + w / 2, y); }
+      }
       c.globalAlpha = 1;
     }
     c.restore();
   }
   keys() {
     const { c, col, ky, kh } = this, hint = new Map(), t = performance.now(); if (this.o.hint && this.a) for (const i of this.target) { const n = this.a.notes[i]; hint.set(n.m, n); } if (this.hintKeys) for (const m of this.hintKeys) hint.set(m, { h: 'R', m });
-    if (kh < 8) return; c.fillStyle = '#0c1220'; c.fillRect(0, ky, this.W, kh); c.fillStyle = '#a32638'; c.fillRect(0, ky, this.W, 4);              // feutre rouge
+    if (kh < 8) return; const lip = Math.max(5, kh * .075), pulse = .5 + .5 * Math.sin(t / 170); c.fillStyle = '#0a0605'; c.fillRect(0, ky, this.W, kh); c.fillStyle = col.glow; c.fillRect(0, ky, this.W, 2.5);
     const key = (m, k) => {
-      const p = this.pressed.get(m), on = p && (!p.until || p.until > t), n = hint.get(m), h = k.b ? (kh - 4) * .61 : kh - 6, y = ky + 4; if (p && !on) this.pressed.delete(m);
-      const f = on ? (p.c || col.ok) : n ? col[n.h] : null, x = k.x + (k.b ? 0 : .8), w = k.w - (k.b ? 0 : 1.6); c.beginPath(); c.roundRect(x, y, w, h + (on ? 1.5 : 0), [0, 0, k.b ? 4 : 6, k.b ? 4 : 6]);
-      if (f) c.fillStyle = f; else if (k.b) { const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#3a4152'); g.addColorStop(.86, '#161b27'); g.addColorStop(1, '#4a5266'); c.fillStyle = g; } else { const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#dfe3ea'); g.addColorStop(.12, '#fbfcfd'); g.addColorStop(1, '#eef0f4'); c.fillStyle = g; } c.fill();
-      if (!k.b) { const oct = m % 12 === 0; if (this.o.keys === 'all' || this.o.keys === 'c' && oct || n) { const nm = Music.name(m, 'C', this.o.lang), fs = Math.max(9, Math.min(16, k.w * .36)); if (Stage.fit(nm, k.w, fs)) { c.fillStyle = f ? '#fff' : oct ? '#7a1f2e' : '#6d7688'; c.font = `${oct || f ? 700 : 500} ${fs}px sans-serif`; c.textAlign = 'center'; c.fillText(nm, k.x + k.w / 2, ky + kh - 10); } } }
-      if (n && n.f && this.o.fingers && !on) { c.fillStyle = '#fff'; c.font = `800 ${Math.min(18, k.w * .5)}px sans-serif`; c.textAlign = 'center'; c.fillText(n.f, k.x + k.w / 2, y + h - (k.b ? 9 : 30)); }
+      const p = this.pressed.get(m), on = p && (!p.until || p.until > t), n = hint.get(m), wait = this.glow && this.glow.has(m), dn = on ? 3 : 0; if (p && !on) this.pressed.delete(m);
+      const h = (k.b ? (kh - 4) * .62 : kh - 5) - lip, y = ky + 3 + dn, x = k.x + (k.b ? 0 : .8), w = k.w - (k.b ? 0 : 1.6), f = on ? (p.c || col.ok) : n ? (k.b ? col[n.h + '2'] : col[n.h]) : null, rd = k.b ? 3 : 5;
+      if (wait) { c.globalAlpha = .25 + .45 * pulse; c.fillStyle = col.glow; c.beginPath(); c.roundRect(x - 5, y, w + 10, h + lip + 3, 9); c.fill(); c.globalAlpha = 1; }
+      c.fillStyle = k.b ? '#050404' : '#b9a892'; c.beginPath(); c.roundRect(x, y, w, h + lip - dn, [0, 0, rd, rd]); c.fill();                                      // tranche avant : donne le relief
+      if (f) c.fillStyle = f; else { const g = c.createLinearGradient(0, y, 0, y + h); if (k.b) { g.addColorStop(0, '#1b1614'); g.addColorStop(.85, '#38302b'); g.addColorStop(1, '#5a4d45'); } else { g.addColorStop(0, '#d9cdbd'); g.addColorStop(.14, '#fbf6ee'); g.addColorStop(1, '#f1e9dc'); } c.fillStyle = g; }
+      c.beginPath(); c.roundRect(x + (k.b ? w * .08 : 0), y, k.b ? w * .84 : w, h, [0, 0, rd, rd]); c.fill();
+      if (wait) { c.globalAlpha = f ? pulse * .45 : .3 + pulse * .5; c.fillStyle = f ? '#fff' : col.glow; c.fill(); c.globalAlpha = 1; }
+      if (!k.b) { const oct = m % 12 === 0; if (this.o.keys === 'all' || this.o.keys === 'c' && oct || n) { const nm = Music.name(m, 'C', this.o.lang), fs = Math.max(9, Math.min(16, k.w * .36)); if (Stage.fit(nm, k.w, fs)) { c.fillStyle = f ? '#170a03' : oct ? '#b2430f' : '#84766a'; c.font = `${oct || f ? 800 : 500} ${fs}px sans-serif`; c.textAlign = 'center'; c.fillText(nm, k.x + k.w / 2, y + h - 7); } } }
+      if (n && n.f && this.o.fingers && !on) { c.fillStyle = '#170a03'; c.font = `800 ${Math.min(18, k.w * .5)}px sans-serif`; c.textAlign = 'center'; c.fillText(n.f, k.x + k.w / 2, y + h - (k.b ? 8 : 26)); }
     };
     for (let m = this.lo; m <= this.hi; m++) if (!Music.isBlack(m)) key(m, this.kx[m]); for (let m = this.lo; m <= this.hi; m++) if (Music.isBlack(m)) key(m, this.kx[m]);
   }

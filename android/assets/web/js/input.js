@@ -8,7 +8,11 @@ const Input = (() => {
   if (N) { let b = 1e9; for (let i = 0; i < 5; i++) { const a = now(), t = N.now(), c = now(); if (c - a < b) { b = c - a; skew = (a + c) / 2 - t; } } }
   const emit = e => subs.forEach(f => f(e));
   const api = {
-    get mode() { return mode; }, get midiName() { return midiName; }, get micState() { return micState; }, native: !!N,
+    get mode() { return mode; }, get midiName() { return midiName; },
+    /** Appareils USB vus par le téléphone, même s'ils ne parlent pas MIDI. */
+    usb() { try { return N && N.usb ? JSON.parse(N.usb()) : {}; } catch (e) { return {}; } }, rescan() { N && N.rescan && N.rescan(); },
+    /** La touche sonne-t-elle, même si son attaque n'a pas été reconnue ? */
+    heard(m) { return mode === 'mic' && !!(N && N.heard && N.heard(m)); }, get micState() { return micState; }, native: !!N,
     on(f) { subs.add(f); return () => subs.delete(f); },
     onLevel(f) { lv.add(f); return () => lv.delete(f); },
     setMode(m) { mode = m; if (m !== 'mic') api.listen(false); },

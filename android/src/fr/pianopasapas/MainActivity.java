@@ -32,7 +32,7 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
         web = new WebView(this);
-        web.setBackgroundColor(0xFF141B2B);
+        web.setBackgroundColor(0xFF000000);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         setContentView(web);
         WebSettings s = web.getSettings();

@@ -1,9 +1,13 @@
 package fr.pianopasapas;
 
 import android.content.pm.ActivityInfo;
+import android.hardware.usb.UsbDevice;
+import android.hardware.usb.UsbManager;
 import android.media.AudioDeviceInfo;
 import android.media.AudioManager;
 import android.webkit.JavascriptInterface;
+
+import org.json.JSONObject;
 
 /** Fonctions appelées par l'interface (window.Native). Elles arrivent sur un fil à part. */
 public class Bridge {
@@ -67,6 +71,7 @@ public class Bridge {
     synchronized void resume() {
         paused = false;
         if (wanted && a.hasMic()) open();
+        if (midi != null) midi.scan();
     }
 
     synchronized void openMidi() {
@@ -89,6 +94,33 @@ public class Bridge {
     public synchronized void setSensitivity(float v) {
         sensitivity = v;
         if (mic != null) mic.setSensitivity(v);
+    }
+
+    /** Vrai si cette touche sonne après une frappe récente (voir NoteDetector.heard). */
+    @JavascriptInterface
+    public synchronized boolean heard(int midi) {
+        return mic != null && mic.heard(midi);
+    }
+
+    /** Appareils USB vus par le téléphone et clavier MIDI connecté, en JSON. */
+    @JavascriptInterface
+    public String usb() {
+        StringBuilder b = new StringBuilder("{\"names\":[");
+        try {
+            UsbManager m = (UsbManager) a.getSystemService(MainActivity.USB_SERVICE);
+            int k = 0;
+            for (UsbDevice d : m.getDeviceList().values()) {
+                String n = d.getProductName();
+                b.append(k++ > 0 ? "," : "").append(JSONObject.quote(n == null ? "appareil USB" : n.trim()));
+            }
+        } catch (Exception ignored) {
+        }
+        return b.append("]}").toString();
+    }
+
+    @JavascriptInterface
+    public synchronized void rescan() {
+        if (midi != null) a.runOnUiThread(new Ui(a, Ui.SCAN, midi));
     }
 
     @JavascriptInterface

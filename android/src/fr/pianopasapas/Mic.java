@@ -27,6 +27,10 @@ final class Mic extends Thread {
         on = false;
     }
 
+    boolean heard(int m) {
+        return det.heard(m);
+    }
+
     void setSensitivity(float s) {
         det.setSensitivity(s);
     }

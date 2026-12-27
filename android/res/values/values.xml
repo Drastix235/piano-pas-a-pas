@@ -2,7 +2,7 @@
 <resources>
     <string name="app">Piano Pas à Pas</string>
     <string name="open">Apprendre ce morceau</string>
-    <color name="lacquer">#141B2B</color>
+    <color name="lacquer">#000000</color>
     <style name="App" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/lacquer</item>
         <item name="android:statusBarColor">@color/lacquer</item>

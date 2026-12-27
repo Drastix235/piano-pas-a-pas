@@ -372,6 +372,20 @@ public final class NoteDetector {
     private static final int[] HARM = {12, 19, 24, 28, 31, 36};
     private static final float[] HARM_W = {0.55f, 0.5f, 0.45f, 0.4f, 0.35f, 0.3f};
 
+    /**
+     * Deuxième avis avant de déclarer une note oubliée : une frappe vient d'avoir lieu et cette touche
+     * sonne nettement, même si son attaque n'a pas été reconnue (jeu très doux, accord serré, pédale).
+     */
+    public synchronized boolean heard(int midi) {
+        int n = midi - LOW;
+        if (n < 0 || n >= NOTES || frame - lastSoft > 30) return false;
+        float a = act[n], max = 0, mask = 0;
+        for (int i = 0; i < NOTES; i++) max = Math.max(max, act[i]);
+        for (int d = 0; d < HARM.length; d++) if (n - HARM[d] >= 0) mask = Math.max(mask, act[n - HARM[d]] * HARM_W[d]);
+        for (int d = -1; d <= 1; d += 2) if (n + d >= 0 && n + d < NOTES) mask = Math.max(mask, act[n + d] * 0.6f);
+        return a > noise * 3 && a > 2.5e-4f && a > 0.14f * max && a > mask * 0.8f;
+    }
+
     /** Notes encore en train de sonner (pour l'affichage en jeu libre). */
     public synchronized int sustained(int[] out) {
         int c = 0;
