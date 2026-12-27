@@ -2,13 +2,11 @@ package fr.pianopasapas;
 
 import android.Manifest;
 import android.app.Activity;
+import android.content.ClipData;
 import android.content.Intent;
 import android.content.pm.PackageManager;
-import android.database.Cursor;
 import android.net.Uri;
 import android.os.Bundle;
-import android.provider.OpenableColumns;
-import android.util.Base64;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.WebSettings;
@@ -16,8 +14,10 @@ import android.webkit.WebView;
 
 import org.json.JSONObject;
 
-import java.io.ByteArrayOutputStream;
-import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
 
 /** Fenêtre unique : l'interface web embarquée, reliée au micro et aux claviers MIDI. */
 public class MainActivity extends Activity {
@@ -67,7 +67,7 @@ public class MainActivity extends Activity {
         if (waiting == null) return;
         Uri u = waiting;
         waiting = null;
-        read(u);
+        read(Collections.singletonList(u));
     }
 
     @Override
@@ -84,7 +84,8 @@ public class MainActivity extends Activity {
         Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
         i.addCategory(Intent.CATEGORY_OPENABLE);
         i.setType("*/*");
-        i.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"audio/midi", "audio/x-midi", "audio/mid", "audio/sp-midi", "application/octet-stream"});
+        i.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"audio/midi", "audio/x-midi", "audio/mid", "audio/sp-midi", "application/octet-stream", "application/zip", "application/x-zip-compressed"});
+        i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
         try {
             startActivityForResult(i, PICK);
         } catch (Exception e) {
@@ -94,34 +95,20 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
-        if (req == PICK && res == RESULT_OK && data != null && data.getData() != null) read(data.getData());
+        if (req != PICK || res != RESULT_OK || data == null) return;
+        List<Uri> l = new ArrayList<>();
+        ClipData c = data.getClipData();
+        for (int i = 0; c != null && i < c.getItemCount(); i++) if (c.getItemAt(i).getUri() != null) l.add(c.getItemAt(i).getUri());
+        if (l.isEmpty() && data.getData() != null) l.add(data.getData());
+        if (!l.isEmpty()) read(l);
     }
 
     private void fail(String m) {
         send("{\"type\":\"file\",\"error\":" + JSONObject.quote(m) + "}");
     }
 
-    private void read(Uri u) {
-        String name = "Morceau importé";
-        try (Cursor c = getContentResolver().query(u, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
-            if (c != null && c.moveToFirst() && c.getString(0) != null) name = c.getString(0);
-        } catch (Exception ignored) {
-        }
-        try (InputStream in = getContentResolver().openInputStream(u)) {
-            ByteArrayOutputStream o = new ByteArrayOutputStream();
-            byte[] b = new byte[16384];
-            int n;
-            while ((n = in.read(b)) > 0) {
-                o.write(b, 0, n);
-                if (o.size() > 3000000) {
-                    fail("Ce fichier est trop gros pour être un fichier MIDI.");
-                    return;
-                }
-            }
-            send("{\"type\":\"file\",\"name\":" + JSONObject.quote(name) + ",\"data\":\"" + Base64.encodeToString(o.toByteArray(), Base64.NO_WRAP) + "\"}");
-        } catch (Exception e) {
-            fail("Impossible de lire ce fichier.");
-        }
+    private void read(List<Uri> l) {
+        new Thread(new Importer(this, l)).start();
     }
 
     boolean hasMic() {

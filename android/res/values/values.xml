@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app">Piano Pas à Pas</string>
+    <string name="app">Clavelune</string>
     <string name="open">Apprendre ce morceau</string>
-    <color name="lacquer">#000000</color>
+    <color name="lacquer">#0B0503</color>
     <style name="App" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/lacquer</item>
         <item name="android:statusBarColor">@color/lacquer</item>

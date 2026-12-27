@@ -1,6 +1,7 @@
 'use strict';
 /* Import de fichiers MIDI : lecture, séparation des mains, les trois niveaux sont ensuite créés par arrange.js. */
 const Midi = (() => {
+  let seq = 0;
   function parse(u8) {
     let p = 0; const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
     const str = n => { let s = ''; for (let i = 0; i < n; i++) s += String.fromCharCode(u8[p++]); return s; };
@@ -75,8 +76,7 @@ const Midi = (() => {
     const len = Math.ceil(Math.max(...[...R, ...L].map(n => n.t + n.d)) / barLen - 1e-6) * barLen, bars = []; for (let t = 0; t <= len + 1e-6; t += barLen) bars.push(t);
     let tw = 0, bpm = 0; const te = f.tempos.length ? f.tempos : [{ t: 0, bpm: 120 }];
     te.forEach((x, i) => { const w = Math.max(.01, Math.min(off + len, te[i + 1]?.t ?? 1e9) - x.t); if (w > tw) { tw = w; bpm = x.bpm; } });
-    const T = ns => ns.map(n => [+n.t.toFixed(4), +n.d.toFixed(4), n.m]);
-    return { id: 'u' + Date.now().toString(36), t: title, by: 'Importé', cat: 'perso', user: true, key: guessKey([...R, ...L]), m: me.n + '/' + me.d, bpm: Math.round(Math.max(40, Math.min(220, bpm))), bl: [[barLen, bars.length - 1]], raw: { R: T(R), L: T(L) } };
+    return { id: 'u' + Date.now().toString(36) + (seq++).toString(36), t: title, by: 'Importé', cat: 'perso', user: true, key: guessKey([...R, ...L]), m: me.n + '/' + me.d, bpm: Math.round(Math.max(40, Math.min(220, bpm))), bl: [[barLen, bars.length - 1]], b: Arrange.pack64(R, L) };
   }
   return { parse, toSong, guessKey };
 })();

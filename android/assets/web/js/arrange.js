@@ -26,6 +26,17 @@ const Arrange = (() => {
     while (i < x.length) { const c = x.charCodeAt(i++); t += v(); const d = v(); (c & 128 ? L : R).push({ t: t / 48, d: d / 48, m: c & 127 }); }
     return { R, L };
   }
+  /** L'inverse de unpack, pour les morceaux importés. */
+  function pack64(R, L) {
+    const a = [...R.map(n => [n, 0]), ...L.map(n => [n, 128])].map(([n, h]) => ({ T: Math.round(n.t * 48), D: Math.max(1, Math.round(n.d * 48)), c: h | n.m })).sort((x, y) => x.T - y.T || (x.c & 127) - (y.c & 127)); let o = '', t = 0;
+    const v = x => { while (x > 127) { o += String.fromCharCode(x & 127 | 128); x >>= 7; } o += String.fromCharCode(x); };
+    for (const n of a) { o += String.fromCharCode(n.c); v(n.T - t); v(n.D); t = n.T; } return btoa(o);
+  }
+  /** Calcule une fois pour toutes les fiches des trois niveaux d'un morceau. */
+  function card(s) {
+    const v = {}; for (const k of ['f', 'm', 'd']) { const a = get(s, k), d = a.dims; v[k] = [a.diff, ...['agilite', 'lecture', 'rythme', 'accords', 'deuxmains'].map(x => Math.round(d[x])), (a.hasL ? 1 : 0) + (a.hasR ? 2 : 0), Math.round(a.len * 60 / a.bpm), a.bpm, a.key, a.bars.length - 1]; delete cache[s.id + ':' + k]; }
+    s.v = v; wave(s); delete s._base; return s;
+  }
   /** Forme commune : les deux mains, les mesures et les accords éventuels. */
   function base(s) {
     if (s._base) return s._base;
@@ -280,6 +291,6 @@ const Arrange = (() => {
   }
   const STEPS = [13, 17, 21, 26, 32, 40, 49, 59, 69];
   const level = d => 1 + STEPS.filter(x => d >= x).length;
-  return { KINDS, LEVELS, kinds, get, info, wave, base, quick, finish, level, finger, rate, leftHand, easyShift, cache };
+  return { KINDS, LEVELS, kinds, get, info, wave, base, quick, finish, level, finger, rate, leftHand, easyShift, pack64, card, cache };
 })();
 if (typeof module !== 'undefined') module.exports = Arrange;

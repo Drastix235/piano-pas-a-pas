@@ -1,9 +1,9 @@
 'use strict';
 /* Profil du joueur : un niveau de 0 à 100 par compétence, sur la même échelle que la difficulté des morceaux.
-   Après chaque passage on compare le résultat à ce qui était prévu, et le niveau bouge en conséquence. */
+   Le niveau et les prévisions viennent du réseau de neurones de brain.js. La formule (formula, rule) sert de secours et de point de comparaison. */
 const Skill = (() => {
   const DIMS = { agilite: 'Agilité', lecture: 'Lecture', rythme: 'Rythme', accords: 'Accords', deuxmains: 'Deux mains' };
-  const fresh = (lvl = 6) => ({ g: lvl, d: { agilite: lvl, lecture: lvl, rythme: lvl, accords: lvl * .7, deuxmains: lvl * .6 }, n: 0 });
+  const fresh = (lvl = 6) => ({ g: lvl, d: { agilite: lvl, lecture: lvl, rythme: lvl, accords: lvl * .7, deuxmains: lvl * .6 }, n: 0, start: lvl, mem: [] });
   const sig = x => 1 / (1 + Math.exp(-x));
 
   /** Difficulté ressentie selon la vitesse, les mains jouées et le mode. */
@@ -20,11 +20,24 @@ const Skill = (() => {
     return .5 * p.g + .5 * (w ? s / w : p.g);
   }
   /** Score attendu (0 à 1). À niveau égal : environ 80 %. */
-  const predict = (p, a, o) => sig((against(p, a) - effective(a, o)) / 7 + 1.4);
+  const formula = (p, a, o) => sig((against(p, a) - effective(a, o)) / 7 + 1.4);
+
+  const predict = (p, a, o) => Brain.on ? Brain.predict(p, a, o) : formula(p, a, o);
+
+  /** Après un passage : l'IA relit le résultat et réévalue le joueur. r = { acc, speed, hands, mode, part, handL, handR } */
+  function update(p, a, r) {
+    if (!Brain.on) return rule(p, a, r);
+    if ((r.part ?? 1) < .1) return { before: p.g, after: p.g, expected: predict(p, a, r) };
+    const before = p.g, expected = Brain.learn(p, a, r), k = p.n < 6 ? 1 : .6, l = Brain.levels(p); p.g += k * (Brain.level(p) - p.g);
+    for (const x in p.d) p.d[x] += k * (clamp(l[x] + (x === 'rythme' ? p.rb || 0 : 0)) - p.d[x]);
+    p.n++; return { before, after: p.g, expected };
+  }
+  /** Le joueur dit que c'est trop dur (-1) ou trop facile (+1). */
+  function nudge(p, s) { const v = s * (2 + p.g * .07); p.nudge = Math.max(-15, Math.min(15, (p.nudge || 0) + v)); p.g = clamp(p.g + v); for (const k in p.d) p.d[k] = clamp(p.d[k] + v); }
 
   /** r = { acc (0–1), speed, hands, mode, part (0–1 : portion jouée) } */
-  function update(p, a, r) {
-    const e = predict(p, a, r), k = (p.n < 6 ? 16 : p.n < 20 ? 9 : 5.5) * Math.min(1, .25 + (r.part ?? 1));
+  function rule(p, a, r) {
+    const e = formula(p, a, r), k = (p.n < 6 ? 16 : p.n < 20 ? 9 : 5.5) * Math.min(1, .25 + (r.part ?? 1));
     let step = k * (r.acc - e);
     if (step > 0) step *= Math.max(.12, Math.min(1, 1 - (against(p, a) - effective(a, r) - 4) / 22));   // un morceau trop facile fait peu progresser
     const max = Math.max(...Object.values(a.dims), 1), before = p.g;
@@ -72,6 +85,6 @@ const Skill = (() => {
   const hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
   const weakest = p => Object.keys(DIMS).reduce((a, b) => p.d[b] < p.d[a] ? b : a);
   const title = g => ['Premiers pas', 'Débutant', 'Débutant confirmé', 'Amateur', 'Amateur confirmé', 'Intermédiaire', 'Intermédiaire confirmé', 'Avancé', 'Très avancé', 'Virtuose'][Arrange.level(g) - 1];
-  return { DIMS, fresh, effective, predict, update, speedFor, recommend, weakest, title, hash, against };
+  return { DIMS, fresh, effective, predict, update, nudge, formula, rule, speedFor, recommend, weakest, title, hash, against };
 })();
 if (typeof module !== 'undefined') module.exports = Skill;

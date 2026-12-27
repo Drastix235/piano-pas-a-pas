@@ -30,7 +30,7 @@ const Input = (() => {
       else if (ev.type === 'midi') { if (mode === 'midi') emit({ m: ev.m, vel: ev.v / 127, conf: 1, t: ev.t + skew, src: 'midi', off: !ev.v }); }
       else if (ev.type === 'mic') { micState = ev.state; if (ev.state === 'denied') App.toast('Micro refusé : autorise-le dans les paramètres Android de l’appli.'); if (ev.state === 'error') App.toast('Le micro est occupé par une autre appli.'); lv.forEach(f => f({ state: ev.state })); }
       else if (ev.type === 'mididev') { midiName = ev.name || ''; App.onMidiDevice(midiName); }
-      else if (ev.type === 'file') App.onFile(ev); else if (ev.type === 'back') App.back(); else if (ev.type === 'pause') App.onPause();
+      else if (ev.type === 'file') App.onFile(ev); else if (ev.type === 'filesend') App.endImport(ev.bad); else if (ev.type === 'back') App.back(); else if (ev.type === 'pause') App.onPause();
     },
   };
   // clavier d'ordinateur, pratique pour essayer l'appli dans un navigateur

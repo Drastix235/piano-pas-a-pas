@@ -6,9 +6,9 @@ cd "$(dirname "$0")"
 SDK=${SDK:-/c/claude/tablette/streamdeck/sdk}
 BT=${BT:-$SDK/build-tools}
 JAR=${JAR:-$SDK/platform/android.jar}
-VERSION_CODE=${VERSION_CODE:-2}
-VERSION_NAME=${VERSION_NAME:-2.0}
-APK=${APK:-../PianoPasAPas.apk}
+VERSION_CODE=${VERSION_CODE:-3}
+VERSION_NAME=${VERSION_NAME:-2.1}
+APK=${APK:-../Clavelune.apk}
 OUT=build
 # Signing password: KEYPASS, or android/keystore.pass (never committed)
 if [ -z "${KEYPASS:-}" ]; then [ -f keystore.pass ] || (umask 077; python -c 'import secrets;print(secrets.token_hex(16))' > keystore.pass); KEYPASS=$(tr -d '\r\n' < keystore.pass); fi

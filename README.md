@@ -1,10 +1,10 @@
-# Piano Pas à Pas
+# Clavelune
 
-An Android app that teaches you piano. It follows what you play on your real piano, through the microphone or a USB‑C cable, and picks songs that match your level.
+An Android app that teaches you piano (formerly *Piano Pas à Pas*). It follows what you play on your real piano, through the microphone or a USB‑C cable, and picks songs that match your level.
 
-**[Download the APK](https://github.com/Drastix235/piano-pas-a-pas/releases/latest/download/PianoPasAPas.apk)** (less than 1 MB, Android 8 or later)
+**[Download the APK](https://github.com/Drastix235/piano-pas-a-pas/releases/latest/download/Clavelune.apk)** (less than 1 MB, Android 8 or later)
 
-> The app interface is in French. Version 2.0 has been tested on a PC only (simulated players and simulated phone-microphone sound), not yet on a physical phone or with a real USB keyboard: bug reports are welcome.
+> The app interface is in French. Version 2.1 has been tested on a PC only (simulated players and simulated phone-microphone sound), not yet on a physical phone or with a real USB keyboard: bug reports are welcome.
 
 ![Falling notes and keyboard](docs/game.png)
 
@@ -19,10 +19,10 @@ An Android app that teaches you piano. It follows what you play on your real pia
 - **Left hand, right hand or both** for every song.
 - **Listens to your piano**: recognises several notes at once, chords included. Before rewinding, the app double-checks whether the "missed" key is actually sounding.
 - **USB‑C keyboards**: plug in a MIDI keyboard and the app switches to it by itself, then back to the microphone when you unplug it.
-- **A coach**: finds the bars that resist, says which hand is weaker, builds a short exercise, and suggests what to play. It runs on rules computed on your phone, not on an online AI.
-- **Adapts to you**: a short placement test, then five skills updated after every run and used to recommend songs and speeds.
+- **On-device AI that learns your level**: a small recurrent neural network re-reads your past runs, predicts how well you would play any song at any speed, and uses that to pick songs and speeds. It runs offline and was trained on simulated players.
+- **A coach**: finds the bars that resist, says which hand is weaker, builds a short exercise, and suggests what to play. Its suggestions come from the AI, its sentences are pre-written.
 - **38 lessons and endless exercises**: note reading, sight reading generated at your level, rhythm, ear training, scales, chords, free play with recording.
-- **MIDI import**: turns your own MIDI files into songs with the same three levels.
+- **MIDI import**: turns your own MIDI files into songs with the same three levels, one by one, many at once, or from a ZIP.
 - **Private and offline**: no ads, no account, no internet permission. Microphone audio is analysed on the device and is never recorded or sent.
 
 ![Results screen](docs/result.png)
@@ -30,7 +30,7 @@ An Android app that teaches you piano. It follows what you play on your real pia
 ## Install on your phone
 
 1. Open this page on your phone and tap **Download the APK** above.
-2. Open the downloaded file. If Android asks, allow your browser to install apps. Version 2.0 installs over version 1.0 and keeps your progress.
+2. Open the downloaded file. If Android asks, allow your browser to install apps. Version 2.1 installs over earlier versions and keeps your progress.
 3. Microphone: allow it, and put the phone on or next to the piano.
 4. USB‑C: connect the keyboard with a cable that carries data (add an OTG adapter if the keyboard has a square USB plug).
 5. Check that your notes arrive: *Profil > Réglages > Tester mon piano*.
@@ -42,8 +42,8 @@ All compositions are in the public domain or written for this app. Scores come f
 ## How it works
 
 - `android/src`: Java shell, microphone capture, USB MIDI, and `NoteDetector.java`, a real-time polyphonic detector (non-negative matrix factorisation with fixed piano templates, plus attack detection).
-- `android/assets/web`: the interface and game engine in plain JavaScript, with no dependencies. `session.js` is the engine (rewind, wait, scoring), `arrange.js` computes the easier levels, `lib.js` is the generated library. Piano sounds are synthesised at startup.
-- `tools`: library builder and automated checks.
+- `android/assets/web`: the interface and game engine in plain JavaScript, with no dependencies. `session.js` is the engine (rewind, wait, scoring), `arrange.js` computes the easier levels, `lib.js` is the generated library, `brain.js` runs the neural network (`weights.js`). Piano sounds are synthesised at startup.
+- `tools`: library builder, neural network training (`sim_players.js`, `train_brain.py`, numpy only) and automated checks.
 
 ### Build
 
@@ -61,6 +61,7 @@ A signing key is created on the first build.
 node tools/check_library.js   # every song and level: playable, ordered, consistent
 node tools/check_songs.js     # hand-written songs: bar lengths, both hands aligned
 node tools/check_levels.js    # recommendations, simulated players
+node tools/check_brain.js     # neural network against a fixed formula, unseen players
 node tools/check_session.js   # rewind, wait, scoring, simulated pianist
 node tools/check_lessons.js   # every lesson step
 cd tools && python test_detector.py               # note detection (Windows, needs numpy and scipy)
